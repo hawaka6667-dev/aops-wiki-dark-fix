@@ -1,12 +1,12 @@
 # AoPS Wiki Dark & Math Fix
 
-A Manifest V3 Chrome extension that fixes black-on-black LaTeX formula images on **Art of Problem Solving (AoPS) Wiki** under dark mode, using locally bundled **KaTeX** vector math rendering and a low-glare dark theme.
+A Manifest V3 Chrome extension that fixes black-on-black LaTeX formula images on **Art of Problem Solving (AoPS) Wiki** under dark mode by converting them into crisp, locally bundled **KaTeX** vector math while preserving your browser's native dark theme.
 
 ## Before (Bug) vs. After (Fixed)
 
-| Before (Bug — black-on-black wide LaTeX PNGs) | After (Fixed — crisp KaTeX vector math) |
+| Before (Bug — black-on-black wide LaTeX PNGs) | After (Fixed — dark layout + crisp KaTeX math) |
 |---|---|
-| ![Before: wide LaTeX PNG formulas invisible in dark mode](docs/before.jpg) | ![After: all formulas rendered crisply with KaTeX](docs/after.png) |
+| ![Before: wide LaTeX PNG formulas invisible in dark mode](docs/before.jpg) | ![After: all formulas rendered crisply with KaTeX under browser dark mode](docs/after.jpg) |
 
 ## Why It Exists
 
@@ -14,13 +14,13 @@ AoPS Wiki renders LaTeX equations as transparent-background PNG images with blac
 
 ## Features
 
-- **Early Dark-Mode Lock (`document_start`)**: Injects `<meta name="color-scheme" content="dark">` and `<meta name="darkreader-lock">` before first paint to prevent selective image-inversion conflicts and white flashes.
+- **Preserves Browser Dark Mode**: Leaves your browser's native dark styling untouched for the AoPS header, sidebar, and page layout without introducing white-inversion glitches.
 - **Crisp KaTeX Vector Math**: Parses the `alt` LaTeX source on `img.latex` and `img.latexcenter` elements and renders scalable, selectable math using bundled KaTeX.
-- **Safe Image Fallback**: Asymptote (`[asy]`) diagrams and unsupported macros fall back cleanly to the original image with consistent `invert(0.91) hue-rotate(180deg)` filtering.
-- **Popup Controls**: Toggle the extension, built-in dark theme, KaTeX rendering mode, and formula scale (`90%–135%`) live via `chrome.storage.sync`.
+- **Safe Image Fallback**: Asymptote (`[asy]`) diagrams and unsupported macros fall back cleanly to readable images.
+- **Popup Controls**: Toggle the extension, toggle KaTeX rendering mode, and adjust formula scale (`90%–135%`) live via `chrome.storage.sync`.
 
 ## Installation (Unpacked / Release ZIP)
 
-1. Download and extract `aops-wiki-dark-fix-v1.0.0.zip` from [Releases](../../releases) (or clone this repository).
+1. Download and extract `aops-wiki-dark-fix-v1.0.1.zip` from [Releases](../../releases) (or clone this repository).
 2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder (containing `manifest.json`).

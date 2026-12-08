@@ -3,7 +3,6 @@
 
   const DEFAULT_SETTINGS = {
     enabled: true,
-    darkTheme: true,
     katexMode: true,
     mathScale: 1.06,
   };

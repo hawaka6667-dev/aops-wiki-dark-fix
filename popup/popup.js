@@ -3,14 +3,12 @@
 
   const DEFAULT_SETTINGS = {
     enabled: true,
-    darkTheme: true,
     katexMode: true,
     mathScale: 1.06,
   };
 
   const els = {
     enabled: document.getElementById('enabled'),
-    darkTheme: document.getElementById('darkTheme'),
     katexMode: document.getElementById('katexMode'),
     mathScale: document.getElementById('mathScale'),
     mathScaleValue: document.getElementById('mathScaleValue'),
@@ -23,7 +21,6 @@
 
   function applySubControlStates(settings) {
     const on = settings.enabled !== false;
-    els.darkTheme.disabled = !on;
     els.katexMode.disabled = !on;
     els.mathScale.disabled = !on || settings.katexMode === false;
   }
@@ -31,7 +28,6 @@
   function readFormSettings() {
     return {
       enabled: els.enabled.checked,
-      darkTheme: els.darkTheme.checked,
       katexMode: els.katexMode.checked,
       mathScale: Number(els.mathScale.value),
     };
@@ -73,14 +69,12 @@
   async function init() {
     const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
     els.enabled.checked = settings.enabled !== false;
-    els.darkTheme.checked = settings.darkTheme !== false;
     els.katexMode.checked = settings.katexMode !== false;
     els.mathScale.value = String(settings.mathScale ?? DEFAULT_SETTINGS.mathScale);
     updateScaleLabel(els.mathScale.value);
     applySubControlStates(settings);
 
     els.enabled.addEventListener('change', saveSettings);
-    els.darkTheme.addEventListener('change', saveSettings);
     els.katexMode.addEventListener('change', saveSettings);
     els.mathScale.addEventListener('input', () => {
       updateScaleLabel(els.mathScale.value);
