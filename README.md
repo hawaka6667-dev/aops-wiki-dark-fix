@@ -2,6 +2,12 @@
 
 A Manifest V3 Chrome extension that fixes black-on-black LaTeX formula images on **Art of Problem Solving (AoPS) Wiki** under dark mode, using locally bundled **KaTeX** vector math rendering and a low-glare dark theme.
 
+## Before (Bug) vs. After (Fixed)
+
+| Before (Bug — black-on-black wide LaTeX PNGs) | After (Fixed — crisp KaTeX vector math) |
+|---|---|
+| ![Before: wide LaTeX PNG formulas invisible in dark mode](docs/before.jpg) | ![After: all formulas rendered crisply with KaTeX](docs/after.png) |
+
 ## Why It Exists
 
 AoPS Wiki renders LaTeX equations as transparent-background PNG images with black pixels. Browser dark modes (Chrome Auto Dark Mode, Dark Reader, etc.) use size-based heuristics that invert small formula images to white while skipping wider equations—leaving longer expressions black-on-black.
