@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AoPS Wiki Dark &amp; Math Fix</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="title-row">
+      <span class="badge">Σ</span>
+      <div>
+        <h1>AoPS Wiki Dark &amp; Math Fix</h1>
+        <p class="subtitle">Low-glare dark mode + crisp vector math</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="controls">
+    <label class="toggle-row" for="enabled">
+      <span>
+        <strong>Enable Extension</strong>
+        <small>Apply fixes on artofproblemsolving.com/wiki</small>
+      </span>
+      <input type="checkbox" id="enabled" checked>
+    </label>
+
+    <label class="toggle-row" for="darkTheme">
+      <span>
+        <strong>Built-in Dark Theme</strong>
+        <small>Locks out Chrome Auto Dark &amp; Dark Reader</small>
+      </span>
+      <input type="checkbox" id="darkTheme" checked>
+    </label>
+
+    <label class="toggle-row" for="katexMode">
+      <span>
+        <strong>KaTeX Vector Math</strong>
+        <small>Replaces black PNGs with crisp scalable text</small>
+      </span>
+      <input type="checkbox" id="katexMode" checked>
+    </label>
+
+    <div class="range-row">
+      <div class="range-header">
+        <label for="mathScale"><strong>Formula Scale</strong></label>
+        <span id="mathScaleValue">106%</span>
+      </div>
+      <input type="range" id="mathScale" min="0.9" max="1.35" step="0.02" value="1.06">
+    </div>
+  </main>
+
+  <footer class="status-box" id="statusBox">
+    Checking active tab...
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

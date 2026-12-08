@@ -1,0 +1,203 @@
+/* AoPS Wiki Dark & Math Fix */
+
+html.aops-df-dark {
+  color-scheme: dark;
+  background-color: #14171c !important;
+  color: #e2e8f0 !important;
+}
+
+html.aops-df-dark body,
+html.aops-df-dark #page-wrapper,
+html.aops-df-dark #main-content,
+html.aops-df-dark #content,
+html.aops-df-dark #bodyContent,
+html.aops-df-dark #mw-content-text,
+html.aops-df-dark .mw-body,
+html.aops-df-dark .mw-body-content,
+html.aops-df-dark #column-content {
+  background-color: #14171c !important;
+  color: #e2e8f0 !important;
+  border-color: #2b3240 !important;
+}
+
+/* Tone down AoPS Wiki's bright teal/cyan left sidebar and top chrome */
+html.aops-df-dark #mw-page-base,
+html.aops-df-dark #mw-head-base,
+html.aops-df-dark #mw-head,
+html.aops-df-dark #mw-panel,
+html.aops-df-dark #column-one,
+html.aops-df-dark #side-menu,
+html.aops-df-dark .portlet,
+html.aops-df-dark .pBody,
+html.aops-df-dark #left-navigation,
+html.aops-df-dark #right-navigation,
+html.aops-df-dark .vectorTabs,
+html.aops-df-dark .vectorTabs ul,
+html.aops-df-dark .vectorTabs li,
+html.aops-df-dark .vectorTabs li a,
+html.aops-df-dark #footer {
+  background: #181c23 !important;
+  background-image: none !important;
+  color: #cbd5e1 !important;
+  border-color: #2b3240 !important;
+}
+
+html.aops-df-dark .vectorTabs li.selected,
+html.aops-df-dark .vectorTabs li.selected a {
+  background: #1f2530 !important;
+  color: #f8fafc !important;
+}
+
+html.aops-df-dark h1,
+html.aops-df-dark h2,
+html.aops-df-dark h3,
+html.aops-df-dark h4,
+html.aops-df-dark h5,
+html.aops-df-dark h6,
+html.aops-df-dark #firstHeading,
+html.aops-df-dark .mw-headline {
+  color: #f8fafc !important;
+  border-bottom-color: #2b3240 !important;
+}
+
+html.aops-df-dark p,
+html.aops-df-dark li,
+html.aops-df-dark dd,
+html.aops-df-dark dt {
+  color: #e2e8f0;
+}
+
+html.aops-df-dark a:not(.aops-df-katex a) {
+  color: #7dd3fc !important;
+}
+
+html.aops-df-dark a:visited:not(.aops-df-katex a) {
+  color: #a5b4fc !important;
+}
+
+html.aops-df-dark a:hover:not(.aops-df-katex a) {
+  color: #bae6fd !important;
+}
+
+html.aops-df-dark a.new,
+html.aops-df-dark a.new:visited {
+  color: #fca5a5 !important;
+}
+
+/* Table of contents, callout boxes, category bar */
+html.aops-df-dark #toc,
+html.aops-df-dark .toc,
+html.aops-df-dark .mw-warning,
+html.aops-df-dark #catlinks,
+html.aops-df-dark .catlinks,
+html.aops-df-dark .thumbinner,
+html.aops-df-dark .ambox,
+html.aops-df-dark .mbox,
+html.aops-df-dark .notice {
+  background-color: #1b2029 !important;
+  color: #cbd5e1 !important;
+  border-color: #2d3545 !important;
+}
+
+html.aops-df-dark #toc h2,
+html.aops-df-dark .toc h2,
+html.aops-df-dark .toctitle {
+  background-color: transparent !important;
+  color: #f1f5f9 !important;
+}
+
+/* Tables */
+html.aops-df-dark table.wikitable,
+html.aops-df-dark .wikitable {
+  background-color: #1b2029 !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
+html.aops-df-dark table.wikitable > tr > th,
+html.aops-df-dark table.wikitable > * > tr > th,
+html.aops-df-dark .wikitable th {
+  background-color: #242b38 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.aops-df-dark table.wikitable > tr > td,
+html.aops-df-dark table.wikitable > * > tr > td,
+html.aops-df-dark .wikitable td {
+  background-color: #1b2029 !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
+/* Code blocks & inputs */
+html.aops-df-dark pre,
+html.aops-df-dark code,
+html.aops-df-dark .mw-code {
+  background-color: #0f1217 !important;
+  color: #e2e8f0 !important;
+  border-color: #2b3240 !important;
+}
+
+html.aops-df-dark input,
+html.aops-df-dark textarea,
+html.aops-df-dark select {
+  background-color: #1e2430 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #334155 !important;
+}
+
+html.aops-df-dark input[type="submit"],
+html.aops-df-dark input[type="button"],
+html.aops-df-dark button {
+  background-color: #263042 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #3b4963 !important;
+}
+
+/* KaTeX rendered math */
+.aops-df-katex {
+  color: inherit;
+  font-size: var(--aops-df-math-scale, 1.06em);
+  line-height: 1.35;
+}
+
+.aops-df-katex .katex {
+  color: inherit;
+  font-size: 1em;
+}
+
+.aops-df-katex-display {
+  display: block;
+  margin: 0.75em 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.aops-df-katex-display > .katex-display {
+  margin: 0;
+}
+
+.aops-df-hidden-img {
+  display: none !important;
+}
+
+/* Fallback / PNG inversion fix when KaTeX is bypassed or fails (e.g. Asymptote diagrams) */
+html.aops-df-dark img.aops-df-latex-fallback,
+html.aops-df-dark.aops-df-img-mode img.latex,
+html.aops-df-dark.aops-df-img-mode img.latexcenter {
+  filter: invert(0.91) hue-rotate(180deg) brightness(1.06) contrast(1.05) !important;
+  background-color: transparent !important;
+}
+
+/* When built-in dark theme is OFF (external dark mode active), give un-rendered PNGs
+   a subtle light backing only if they couldn't be rendered as KaTeX */
+html.aops-df-fix-only img.aops-df-latex-fallback,
+html.aops-df-fix-only.aops-df-img-mode img.latex,
+html.aops-df-fix-only.aops-df-img-mode img.latexcenter {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  filter: none !important;
+}
