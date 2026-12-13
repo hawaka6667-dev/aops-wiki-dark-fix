@@ -25,7 +25,7 @@
     if (root?.getAttribute('data-darkreader-scheme') === 'dark') return true;
     if (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches) return true;
 
-    for (const el of [document.body, document.getElementById('mw-content-text'), document.getElementById('content')]) {
+    for (const el of [root, document.body, document.getElementById('mw-content-text'), document.getElementById('content')]) {
       if (!el) continue;
       const bg = globalThis.getComputedStyle?.(el)?.backgroundColor;
       if (isDarkRgb(bg)) return true;
@@ -46,9 +46,11 @@
       enabled &&
       (contrastMode === 'dark' || (contrastMode === 'auto' && detectDarkEnvironment()));
 
-    root.classList.toggle('aops-df-enabled', enabled);
-    root.classList.toggle('aops-df-img-mode', enabled && !katexMode);
-    root.classList.toggle('aops-df-dark-contrast', darkActive);
+    // Use data-* attributes instead of html.className so MediaWiki's
+    // documentElement.className rewrites cannot wipe our state.
+    root.setAttribute('data-aops-df-enabled', enabled ? '1' : '0');
+    root.setAttribute('data-aops-df-img', enabled && !katexMode ? '1' : '0');
+    root.setAttribute('data-aops-df-dark', darkActive ? '1' : '0');
     root.style.setProperty('--aops-df-math-scale', `${scale}em`);
   }
 

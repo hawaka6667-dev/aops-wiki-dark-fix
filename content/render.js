@@ -22,10 +22,53 @@
   const UNSUPPORTED_RE = /\[asy\]|\\begin\{(?:asy|tikzpicture|pspicture)\}|\\includegraphics/i;
 
   let currentSettings = { ...DEFAULT_SETTINGS };
-  let stats = { katexCount: 0, fallbackCount: 0, totalCount: 0, isRendering: false };
+  let stats = { katexCount: 0, fallbackCount: 0, totalCount: 0, isRendering: false, darkContrastActive: false };
   let observer = null;
   let pendingScanTimer = null;
   let renderEpoch = 0;
+
+  function isDarkRgb(cssColor) {
+    const m = cssColor && cssColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/i);
+    if (!m) return false;
+    const alpha = m[4] === undefined ? 1 : Number(m[4]);
+    if (alpha < 0.2) return false;
+    const r = Number(m[1]);
+    const g = Number(m[2]);
+    const b = Number(m[3]);
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return luminance < 0.45;
+  }
+
+  function computeDarkContrastActive(settings) {
+    if (settings.enabled === false) return false;
+    const mode = settings.contrastMode || DEFAULT_SETTINGS.contrastMode;
+    if (mode === 'dark') return true;
+    if (mode === 'light') return false;
+
+    const root = document.documentElement;
+    if (root?.getAttribute('data-darkreader-scheme') === 'dark') return true;
+    if (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches) return true;
+
+    for (const el of [root, document.body, document.getElementById('mw-content-text'), document.getElementById('content')]) {
+      if (!el) continue;
+      const bg = globalThis.getComputedStyle?.(el)?.backgroundColor;
+      if (isDarkRgb(bg)) return true;
+    }
+    return false;
+  }
+
+  function syncRootAttributes(darkActive) {
+    const root = document.documentElement;
+    if (!root) return;
+    const enabled = currentSettings.enabled !== false;
+    const katexMode = enabled && currentSettings.katexMode !== false;
+    const scale = Number(currentSettings.mathScale) || DEFAULT_SETTINGS.mathScale;
+
+    root.setAttribute('data-aops-df-enabled', enabled ? '1' : '0');
+    root.setAttribute('data-aops-df-img', enabled && !katexMode ? '1' : '0');
+    root.setAttribute('data-aops-df-dark', darkActive ? '1' : '0');
+    root.style.setProperty('--aops-df-math-scale', `${scale}em`);
+  }
 
   /**
    * Extracts inner LaTeX source and whether display mode should be used.
@@ -49,7 +92,6 @@
       tex = trimmed.slice(2, -2).trim();
     } else if (trimmed.startsWith('$') && trimmed.endsWith('$') && trimmed.length >= 2) {
       const inner = trimmed.slice(1, -1).trim();
-      // Skip if there are unescaped inner '$' characters (indicates multi-segment or plain text).
       if (/(?<!\\)\$/.test(inner)) return null;
       tex = inner;
     } else if (trimmed.startsWith('\\begin{')) {
@@ -68,7 +110,7 @@
   }
 
   function restoreImage(img) {
-    img.classList.remove('aops-df-hidden-img', 'aops-df-latex-fallback');
+    img.classList.remove('aops-df-hidden-img', 'aops-df-latex-fallback', 'aops-df-dark');
     const next = img.nextElementSibling;
     if (next && next.classList.contains('aops-df-katex') && next.dataset.aopsOwned === 'true') {
       next.remove();
@@ -76,7 +118,7 @@
     delete img.dataset.aopsProcessed;
   }
 
-  function processImage(img, useKatex) {
+  function processImage(img, useKatex, darkActive) {
     if (!img || !img.isConnected) return;
 
     if (!currentSettings.enabled) {
@@ -86,6 +128,7 @@
 
     if (!useKatex) {
       restoreImage(img);
+      img.classList.toggle('aops-df-dark', darkActive);
       stats.fallbackCount += 1;
       return;
     }
@@ -96,6 +139,7 @@
       existingNext &&
       existingNext.classList.contains('aops-df-katex')
     ) {
+      existingNext.classList.toggle('aops-df-dark', darkActive);
       stats.katexCount += 1;
       return;
     }
@@ -106,6 +150,7 @@
     if (!parsed || typeof globalThis.katex === 'undefined') {
       img.classList.remove('aops-df-hidden-img');
       img.classList.add('aops-df-latex-fallback');
+      img.classList.toggle('aops-df-dark', darkActive);
       img.dataset.aopsProcessed = 'fallback';
       stats.fallbackCount += 1;
       return;
@@ -124,6 +169,7 @@
       wrapper.className = parsed.displayMode
         ? 'aops-df-katex aops-df-katex-display'
         : 'aops-df-katex';
+      if (darkActive) wrapper.classList.add('aops-df-dark');
       wrapper.dataset.aopsOwned = 'true';
       wrapper.title = parsed.tex;
       wrapper.innerHTML = html;
@@ -132,7 +178,7 @@
         existingNext.remove();
       }
 
-      img.classList.remove('aops-df-latex-fallback');
+      img.classList.remove('aops-df-latex-fallback', 'aops-df-dark');
       img.classList.add('aops-df-hidden-img');
       img.dataset.aopsProcessed = 'katex';
       img.insertAdjacentElement('afterend', wrapper);
@@ -140,6 +186,7 @@
     } catch {
       img.classList.remove('aops-df-hidden-img');
       img.classList.add('aops-df-latex-fallback');
+      img.classList.toggle('aops-df-dark', darkActive);
       img.dataset.aopsProcessed = 'fallback';
       stats.fallbackCount += 1;
     }
@@ -156,8 +203,17 @@
 
   async function processAllMath() {
     const epoch = ++renderEpoch;
+    const darkActive = computeDarkContrastActive(currentSettings);
+    syncRootAttributes(darkActive);
+
     const images = Array.from(document.querySelectorAll('img.latex, img.latexcenter'));
-    stats = { katexCount: 0, fallbackCount: 0, totalCount: images.length, isRendering: images.length > 0 };
+    stats = {
+      katexCount: 0,
+      fallbackCount: 0,
+      totalCount: images.length,
+      isRendering: images.length > 0,
+      darkContrastActive: darkActive,
+    };
 
     const useKatex = currentSettings.enabled && currentSettings.katexMode;
     const FRAME_BUDGET_MS = 12;
@@ -170,7 +226,7 @@
           if (epoch === renderEpoch) {
             const start = performance.now();
             while (idx < images.length) {
-              processImage(images[idx], useKatex);
+              processImage(images[idx], useKatex, darkActive);
               idx += 1;
               if (performance.now() - start >= FRAME_BUDGET_MS) break;
             }

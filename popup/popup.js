@@ -9,6 +9,7 @@
   };
 
   const els = {
+    versionPill: document.getElementById('versionPill'),
     enabled: document.getElementById('enabled'),
     katexMode: document.getElementById('katexMode'),
     contrastMode: document.getElementById('contrastMode'),
@@ -18,6 +19,16 @@
   };
 
   let retryTimer = null;
+
+  function setVersionBadge() {
+    if (!els.versionPill) return;
+    try {
+      const version = chrome.runtime.getManifest()?.version;
+      if (version) els.versionPill.textContent = `v${version}`;
+    } catch {
+      // Ignore if manifest is unavailable.
+    }
+  }
 
   function updateScaleLabel(scale) {
     els.mathScaleValue.textContent = `${Math.round(Number(scale) * 100)}%`;
@@ -45,7 +56,7 @@
       els.statusBox.textContent = 'Open an AoPS Wiki page to see live formula stats.';
       return;
     }
-    const { totalCount, katexCount, fallbackCount, isRendering } = stats;
+    const { totalCount, katexCount, fallbackCount, isRendering, darkContrastActive } = stats;
     const isEnabled = settings?.enabled !== false;
     els.statusBox.classList.add('active');
 
@@ -56,9 +67,10 @@
       return;
     }
 
+    const contrastLabel = darkContrastActive ? 'Dark fix: ON' : 'Dark fix: OFF';
     els.statusBox.textContent =
-      `Active on AoPS Wiki: ${totalCount} formula(s) detected — ` +
-      `${katexCount} rendered with KaTeX, ${fallbackCount} image fallback(s).`;
+      `Active on AoPS Wiki: ${totalCount} formula(s) — ` +
+      `${katexCount} KaTeX, ${fallbackCount} fallback (${contrastLabel}).`;
   }
 
   function scheduleRetry() {
@@ -98,6 +110,8 @@
   });
 
   async function init() {
+    setVersionBadge();
+
     const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
     els.enabled.checked = settings.enabled !== false;
     els.katexMode.checked = settings.katexMode !== false;

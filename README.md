@@ -22,6 +22,6 @@ AoPS Wiki renders LaTeX equations as transparent-background PNG images with blac
 
 ## Installation (Unpacked / Release ZIP)
 
-1. Download and extract `aops-wiki-dark-fix-v1.0.2.zip` from [Releases](../../releases) (or clone this repository).
+1. Download and extract `aops-wiki-dark-fix-v1.0.3.zip` from [Releases](../../releases) (or clone this repository).
 2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder (containing `manifest.json`).
