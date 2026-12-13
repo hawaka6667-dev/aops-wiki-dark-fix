@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AoPS Wiki Dark & Math Fix",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fixes black-on-black LaTeX formula images on AoPS Wiki in dark mode using crisp KaTeX vector math.",
   "icons": {
     "16": "icons/icon-16.png",

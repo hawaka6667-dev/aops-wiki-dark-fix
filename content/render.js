@@ -5,7 +5,8 @@
     enabled: true,
     katexMode: true,
     mathScale: 1.06,
-    contrastMode: 'auto',
+    contrastMode: 'dark',
+    schemaVersion: 3,
   };
 
   const AOPS_MACROS = {
@@ -275,9 +276,23 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+  async function loadMigratedSettings() {
+    const stored = await chrome.storage.sync.get(null);
+    if (stored.schemaVersion !== DEFAULT_SETTINGS.schemaVersion) {
+      return {
+        enabled: stored.enabled !== false,
+        katexMode: stored.katexMode !== false,
+        mathScale: Number(stored.mathScale) || DEFAULT_SETTINGS.mathScale,
+        contrastMode: stored.contrastMode === 'light' ? 'light' : 'dark',
+        schemaVersion: DEFAULT_SETTINGS.schemaVersion,
+      };
+    }
+    return { ...DEFAULT_SETTINGS, ...stored };
+  }
+
   async function init() {
     try {
-      currentSettings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+      currentSettings = await loadMigratedSettings();
     } catch {
       currentSettings = { ...DEFAULT_SETTINGS };
     }
@@ -290,7 +305,7 @@
     if (areaName !== 'sync') return;
     (async () => {
       try {
-        currentSettings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+        currentSettings = await loadMigratedSettings();
       } catch {
         return;
       }

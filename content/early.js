@@ -5,7 +5,8 @@
     enabled: true,
     katexMode: true,
     mathScale: 1.06,
-    contrastMode: 'auto',
+    contrastMode: 'dark',
+    schemaVersion: 3,
   };
 
   function isDarkRgb(cssColor) {
@@ -59,7 +60,21 @@
 
   async function syncSettingsFromStorage() {
     try {
-      latestSettings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+      const stored = await chrome.storage.sync.get(null);
+      if (stored.schemaVersion !== DEFAULT_SETTINGS.schemaVersion) {
+        const migrated = {
+          enabled: stored.enabled !== false,
+          katexMode: stored.katexMode !== false,
+          mathScale: Number(stored.mathScale) || DEFAULT_SETTINGS.mathScale,
+          contrastMode: stored.contrastMode === 'light' ? 'light' : 'dark',
+          schemaVersion: DEFAULT_SETTINGS.schemaVersion,
+        };
+        latestSettings = migrated;
+        await chrome.storage.sync.set(migrated);
+        applyRootState(latestSettings);
+        return;
+      }
+      latestSettings = { ...DEFAULT_SETTINGS, ...stored };
       applyRootState(latestSettings);
     } catch {
       // Ignore storage errors and keep defaults.

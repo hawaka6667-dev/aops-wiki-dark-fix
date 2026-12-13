@@ -1,11 +1,14 @@
 (() => {
   'use strict';
 
+  const CODE_VERSION = '1.0.4';
+
   const DEFAULT_SETTINGS = {
     enabled: true,
     katexMode: true,
     mathScale: 1.06,
-    contrastMode: 'auto',
+    contrastMode: 'dark',
+    schemaVersion: 3,
   };
 
   const els = {
@@ -23,10 +26,19 @@
   function setVersionBadge() {
     if (!els.versionPill) return;
     try {
-      const version = chrome.runtime.getManifest()?.version;
-      if (version) els.versionPill.textContent = `v${version}`;
+      const manifestVersion = chrome.runtime.getManifest()?.version;
+      if (manifestVersion && manifestVersion !== CODE_VERSION) {
+        els.versionPill.textContent = `v${manifestVersion} → Reload`;
+        els.versionPill.title =
+          `Extension files are v${CODE_VERSION}, but Chrome cached manifest v${manifestVersion}. ` +
+          'Click Reload on chrome://extensions.';
+        els.versionPill.classList.add('stale');
+      } else {
+        els.versionPill.textContent = `v${manifestVersion || CODE_VERSION}`;
+        els.versionPill.classList.remove('stale');
+      }
     } catch {
-      // Ignore if manifest is unavailable.
+      els.versionPill.textContent = `v${CODE_VERSION}`;
     }
   }
 
@@ -47,6 +59,7 @@
       katexMode: els.katexMode.checked,
       contrastMode: els.contrastMode.value,
       mathScale: Number(els.mathScale.value),
+      schemaVersion: DEFAULT_SETTINGS.schemaVersion,
     };
   }
 
@@ -112,7 +125,19 @@
   async function init() {
     setVersionBadge();
 
-    const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+    const stored = await chrome.storage.sync.get(null);
+    let settings = { ...DEFAULT_SETTINGS, ...stored };
+    if (stored.schemaVersion !== DEFAULT_SETTINGS.schemaVersion) {
+      settings = {
+        enabled: stored.enabled !== false,
+        katexMode: stored.katexMode !== false,
+        mathScale: Number(stored.mathScale) || DEFAULT_SETTINGS.mathScale,
+        contrastMode: stored.contrastMode === 'light' ? 'light' : 'dark',
+        schemaVersion: DEFAULT_SETTINGS.schemaVersion,
+      };
+      await chrome.storage.sync.set(settings);
+    }
+
     els.enabled.checked = settings.enabled !== false;
     els.katexMode.checked = settings.katexMode !== false;
     els.contrastMode.value = settings.contrastMode || DEFAULT_SETTINGS.contrastMode;
