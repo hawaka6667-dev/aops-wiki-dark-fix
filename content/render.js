@@ -5,6 +5,7 @@
     enabled: true,
     katexMode: true,
     mathScale: 1.06,
+    contrastMode: 'auto',
   };
 
   const AOPS_MACROS = {
@@ -21,7 +22,7 @@
   const UNSUPPORTED_RE = /\[asy\]|\\begin\{(?:asy|tikzpicture|pspicture)\}|\\includegraphics/i;
 
   let currentSettings = { ...DEFAULT_SETTINGS };
-  let stats = { katexCount: 0, fallbackCount: 0, totalCount: 0 };
+  let stats = { katexCount: 0, fallbackCount: 0, totalCount: 0, isRendering: false };
   let observer = null;
   let pendingScanTimer = null;
   let renderEpoch = 0;
@@ -89,7 +90,6 @@
       return;
     }
 
-    // If already rendered with KaTeX, keep it as-is.
     const existingNext = img.nextElementSibling;
     if (
       img.dataset.aopsProcessed === 'katex' &&
@@ -145,32 +145,48 @@
     }
   }
 
+  function notifyStatsUpdated() {
+    try {
+      const p = chrome.runtime.sendMessage({ type: 'STATS_UPDATED', stats, settings: currentSettings });
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch {
+      // Popup closed or unavailable.
+    }
+  }
+
   async function processAllMath() {
     const epoch = ++renderEpoch;
     const images = Array.from(document.querySelectorAll('img.latex, img.latexcenter'));
-    const nextStats = { katexCount: 0, fallbackCount: 0, totalCount: images.length };
-    stats = nextStats;
+    stats = { katexCount: 0, fallbackCount: 0, totalCount: images.length, isRendering: images.length > 0 };
 
     const useKatex = currentSettings.enabled && currentSettings.katexMode;
-    const BATCH_SIZE = 25;
+    const FRAME_BUDGET_MS = 12;
+    let idx = 0;
 
-    for (let i = 0; i < images.length; i += BATCH_SIZE) {
+    while (idx < images.length) {
       if (epoch !== renderEpoch) return;
-      const batch = images.slice(i, i + BATCH_SIZE);
       await new Promise((resolve) => {
         requestAnimationFrame(() => {
           if (epoch === renderEpoch) {
-            for (const img of batch) {
-              processImage(img, useKatex);
+            const start = performance.now();
+            while (idx < images.length) {
+              processImage(images[idx], useKatex);
+              idx += 1;
+              if (performance.now() - start >= FRAME_BUDGET_MS) break;
             }
           }
           resolve();
         });
       });
       if (epoch !== renderEpoch) return;
-      if (globalThis.scheduler?.yield) {
+      if (idx < images.length && globalThis.scheduler?.yield) {
         await globalThis.scheduler.yield();
       }
+    }
+
+    if (epoch === renderEpoch) {
+      stats.isRendering = false;
+      notifyStatsUpdated();
     }
   }
 

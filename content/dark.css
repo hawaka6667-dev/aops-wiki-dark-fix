@@ -27,12 +27,31 @@
   display: none !important;
 }
 
-/* Fallback for Asymptote diagrams or unsupported macros so black-on-transparent
-   images remain readable under browser/extension dark modes */
-html.aops-df-enabled img.aops-df-latex-fallback,
-html.aops-df-enabled.aops-df-img-mode img.latex,
-html.aops-df-enabled.aops-df-img-mode img.latexcenter {
-  background-color: rgba(248, 250, 252, 0.92) !important;
-  padding: 2px 4px !important;
-  border-radius: 4px !important;
+/* Under dark mode (Chrome Auto Dark / Dark Reader / system dark), prevent Blink's
+   size-based SVG heuristic from leaving wide radicals (\sqrt, \overgroup, \cancel)
+   black while small ones invert white. */
+html.aops-df-dark-contrast .aops-df-katex {
+  color-scheme: dark;
+  color: #e2e8f0 !important;
+}
+
+html.aops-df-dark-contrast a .aops-df-katex {
+  color: #7dd3fc !important;
+}
+
+html.aops-df-dark-contrast .aops-df-katex svg {
+  color-scheme: dark;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Consistently invert fallback images (e.g., Asymptote [asy] geometry diagrams)
+   and lock color-scheme so Chrome Auto Dark does not double-invert small ones
+   or leave large diagrams black-on-dark. */
+html.aops-df-dark-contrast img.aops-df-latex-fallback,
+html.aops-df-dark-contrast.aops-df-img-mode img.latex,
+html.aops-df-dark-contrast.aops-df-img-mode img.latexcenter {
+  color-scheme: dark;
+  filter: invert(0.92) hue-rotate(180deg) brightness(1.06) contrast(1.05) !important;
+  background-color: transparent !important;
 }
